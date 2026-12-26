@@ -160,35 +160,20 @@ footer { padding: 16px 20px 24px; color: var(--muted); font-size: 13px; border-t
 
 .reading a, .reading .comment { overflow-wrap: anywhere; }
 
-/* whoami: ASCII portrait beside the intro, like neofetch */
-.whoami {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: 'portrait info' 'portrait contact';
-  column-gap: 28px;
-  align-items: center;
+/* About page: photo beside the name; tilts toward the pointer (src/scripts/tilt.ts). */
+.about-head { display: grid; grid-template-columns: auto 1fr; column-gap: 24px; align-items: center; margin-bottom: .6rem; }
+.about-photo { width: 220px; aspect-ratio: 1; perspective: 700px; touch-action: pan-y; }
+.about-photo img {
+  display: block; width: 100%; height: 100%;
+  transform-style: preserve-3d; will-change: transform;
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / .45)) drop-shadow(0 0 16px color-mix(in srgb, var(--prompt) 20%, transparent));
 }
-.portrait {
-  grid-area: portrait;
-  margin: 0;
-  color: var(--prompt);
-  font: 4.5px/1.15 var(--mono);
-  letter-spacing: 0;
-  font-variant-ligatures: none;
-  font-feature-settings: 'liga' 0, 'calt' 0;
-  white-space: pre;
-  user-select: none;
-  min-height: calc(var(--rows, 50) * 1.15em); /* reserve space so the decode animation doesn't shift the page */
-}
-.whoami-info { grid-area: info; align-self: end; }
-.whoami-contact { grid-area: contact; align-self: start; }
 @media (max-width: 640px) {
-  /* Phones: a small "profile picture" beside the name; contact buttons full width below. */
-  .whoami { grid-template-areas: 'portrait info' 'contact contact'; column-gap: 14px; }
-  .whoami-info { align-self: center; }
-  .whoami-info h1 { font-size: 1.15rem; }
-  .portrait { font-size: 3.2px; }
+  .about-head { column-gap: 14px; }
+  .about-photo { width: 120px; }
+  .about-head h1 { font-size: 1.15rem; }
 }
+
 .prose th, .prose td { border: 1px solid var(--border); padding: .35rem .6rem; text-align: left; vertical-align: top; }
 .prose table { border-collapse: collapse; margin: 1rem 0; }
 .favorites .kind { color: var(--path); }

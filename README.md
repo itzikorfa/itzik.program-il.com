@@ -50,8 +50,10 @@ The site also rebuilds automatically every day at 03:00 UTC.
 
 ## Portrait
 
-The ASCII portrait (`src/data/portrait.txt`) and the share card (`public/og.png`) are generated from
-`assets/portrait-drawing.jpg`. Replace that file and run `npm run portrait`.
+The about page photo (`public/images/portrait.webp`) is cut out of a photo on a Mac (Apple Vision finds the person)
+and turned grayscale: `npm run portrait -- ~/Downloads/photo.jpeg [left top size]`. The photo itself is not in git.
+
+The share card (`public/og.png`) is generated from `assets/portrait-drawing.jpg`: `npm run og`.
 
 ## AI crawlers
 

@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "portrait": "node scripts/make-ascii.mjs && node scripts/make-og.mjs"
+    "portrait": "node scripts/make-portrait.mjs",
+    "og": "node scripts/make-og.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

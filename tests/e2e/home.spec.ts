@@ -134,29 +134,11 @@ test('canonical address is itzik.program-il.com', async ({ page }) => {
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://itzik.program-il.com/');
 });
 
-test('ascii portrait is shown with a text description', async ({ page }) => {
-  await page.goto('/');
-  const portrait = page.locator('#whoami pre.portrait');
-  await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveAttribute('role', 'img');
-  await expect(portrait).toHaveAttribute('aria-label', /ASCII portrait of Yizhak \(Itzik\) Orfanian/);
-  const box = (await portrait.boundingBox())!;
-  const viewport = page.viewportSize()!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width); // fully on screen, no clipping
-});
-
 test('name is visible before scrolling on phones', async ({ page }, info) => {
   test.skip(!['iphone', 'pixel', 'small'].includes(info.project.name));
   await page.goto('/');
   const h1 = (await page.locator('h1').boundingBox())!;
   expect(h1.y + h1.height).toBeLessThanOrEqual(page.viewportSize()!.height * 0.5);
-});
-
-test('portrait text is not merged by font ligatures', async ({ page }) => {
-  await page.goto('/');
-  const lig = await page.locator('pre.portrait').evaluate((el) => getComputedStyle(el).fontVariantLigatures);
-  expect(lig).toBe('none');
 });
 
 test('share preview image', async ({ page, request }) => {
@@ -177,40 +159,7 @@ test('about text lives on /about/, not the home page', async ({ page }) => {
     await expect(page.locator('main')).toContainText(t);
 });
 
-test('portrait is compact on desktop', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop');
+test('the home page has no portrait (it lives on /about/)', async ({ page }) => {
   await page.goto('/');
-  const box = (await page.locator('pre.portrait').boundingBox())!;
-  expect(box.width).toBeLessThanOrEqual(170);
-  expect(box.height).toBeLessThanOrEqual(300);
-});
-
-test('portrait decodes into place on load', async ({ page }) => {
-  await page.goto('/');
-  const portrait = page.locator('pre.portrait');
-  const final = await portrait.getAttribute('data-final-length');
-  await expect(portrait).toHaveAttribute('data-animated', 'done', { timeout: 4000 });
-  const text = await portrait.textContent();
-  expect(String(text!.length)).toBe(final);
-  expect(text).toContain('@');
-});
-
-test.describe('portrait with reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
-  test('portrait is static', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('pre.portrait')).not.toHaveAttribute('data-animated', /.+/);
-  });
-});
-
-test('on phones the portrait is a small picture beside the name', async ({ page }, info) => {
-  test.skip(!['iphone', 'pixel', 'small'].includes(info.project.name));
-  await page.goto('/');
-  const portrait = (await page.locator('pre.portrait').boundingBox())!;
-  const h1 = (await page.locator('h1').boundingBox())!;
-  const firstContact = (await page.locator('#whoami .contact-links a').first().boundingBox())!;
-  expect(portrait.width).toBeLessThanOrEqual(130);
-  expect(portrait.height).toBeLessThanOrEqual(230);
-  expect(portrait.x + portrait.width).toBeLessThanOrEqual(h1.x + 1); // left of the name
-  expect(firstContact.y).toBeGreaterThanOrEqual(portrait.y + portrait.height - 1); // contacts below it
+  await expect(page.locator('pre.portrait, .about-photo')).toHaveCount(0);
 });

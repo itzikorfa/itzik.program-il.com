@@ -7,8 +7,15 @@ import { profile } from '../../data/profile';
 <Terminal title={`About · ${profile.name}`} description={profile.about.join(' ')} path="/about/" homeLinks>
   <section id="about" aria-labelledby="about-cmd">
     <p class="prompt" id="about-cmd"><span class="ps1">itzik@program-il<span class="path">:~</span>$</span><span class="ps1-short">$</span>{' '}<span class="cmd">cat about.md</span></p>
-    <h1>{profile.name}</h1>
-    <p>{profile.title} · {profile.tagline}</p>
+    <div class="about-head">
+      <div class="about-photo" data-tilt>
+        <img src="/images/portrait.webp" width="480" height="480" alt={`Photo of ${profile.name}`} decoding="async" fetchpriority="high" />
+      </div>
+      <div>
+        <h1>{profile.name}</h1>
+        <p>{profile.title} · {profile.tagline}</p>
+      </div>
+    </div>
     {profile.about.map((line) => <p class="comment">{line}</p>)}
     <Experience />
     <h2>contact</h2>
@@ -16,3 +23,7 @@ import { profile } from '../../data/profile';
     <p><a href="/">← cd ~</a></p>
   </section>
 </Terminal>
+<script>
+  import { initTilt } from '../../scripts/tilt';
+  initTilt();
+</script>
