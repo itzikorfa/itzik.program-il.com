@@ -1,6 +1,8 @@
 // The console's commands. Pure: no DOM, so every command is unit-tested.
 // Output is plain text; links come only from the site's own data, never from what the visitor typed.
 
+import { THEMES, findTheme } from './themes';
+
 export type LineKind = 'out' | 'err' | 'muted' | 'heading' | 'link';
 export interface Line { text: string; kind?: LineKind; href?: string }
 export type Action =
@@ -8,12 +10,15 @@ export type Action =
   | { type: 'navigate'; href: string }
   | { type: 'open'; href: string }
   | { type: 'back' }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  | { type: 'theme'; id: string };
 export interface Result { lines: Line[]; action?: Action }
 
 export interface ConsoleContext {
   path: string;
   history: string[];
+  /** The theme in use (src/lib/themes.ts). */
+  theme?: string;
   posts: { slug: string; title: string; date: string }[];
   profile: { name: string; title: string; tagline: string; location: string };
   links: { linkedin: string; github: string; email: string };
@@ -23,7 +28,7 @@ const MAX_INPUT = 500;
 const SECTIONS = ['projects', 'blog', 'reading', 'favorites', 'contact'];
 export const COMMANDS = [
   'help', 'whoami', 'about', 'ls', 'cat', 'cd', 'pwd', 'projects', 'blog', 'reading', 'favorites', 'contact',
-  'suggest', 'open', 'email', 'history', 'date', 'echo', 'clear',
+  'suggest', 'open', 'email', 'theme', 'history', 'date', 'echo', 'clear',
 ];
 const OPEN_NAMES = ['linkedin', 'github', 'rss', 'llms'];
 const LS_DIRS = ['blog/', 'projects/', 'favorites/'];
@@ -52,6 +57,7 @@ function help(): Line[] {
     out('  suggest                 suggest a link for favorites'),
     out('  open linkedin|github|rss|llms'),
     out('  email                   my email address'),
+    out('  theme [name]            list or change the colors'),
     out('  cd ~   cd ..   pwd      move around'),
     out('  history  date  echo  clear'),
     out('Tab completes · ↑ ↓ history', 'muted'),
@@ -124,6 +130,20 @@ export function runCommand(input: string, ctx: ConsoleContext): Result {
       if (!href) return { lines: [err('open: try linkedin, github, rss or llms')] };
       return { lines: [out(`→ opening ${argLower}`, 'muted')], action: { type: 'open', href } };
     }
+    case 'theme':
+    case 'themes': {
+      if (!arg) {
+        return {
+          lines: [
+            ...THEMES.map((t) => out(`${t.id === (ctx.theme ?? THEMES[0].id) ? '*' : ' '} ${t.id}`)),
+            out('change with: theme <name>', 'muted'),
+          ],
+        };
+      }
+      const theme = findTheme(arg);
+      if (!theme) return { lines: [err(`theme: ${arg}: no such theme. try: ${THEMES.map((t) => t.id).join(', ')}`)] };
+      return { lines: [out(`→ theme ${theme.id}`, 'muted')], action: { type: 'theme', id: theme.id } };
+    }
     case 'email':
       return { lines: [out(ctx.links.email, 'link', `mailto:${ctx.links.email}`)] };
     case 'history':
@@ -155,6 +175,7 @@ export function complete(draft: string, ctx: ConsoleContext): { draft?: string; 
   if (parts.length === 1) { pool = COMMANDS; last = head; }
   else if (head === 'cat') { pool = [...ctx.posts.map((p) => p.slug), 'about.md', 'reading.txt']; last = tail.join(' '); }
   else if (head === 'open') { pool = OPEN_NAMES; last = tail.join(' '); }
+  else if (head === 'theme') { pool = THEMES.map((t) => t.id); last = tail.join(' '); }
   else if (head === 'ls' || head === 'cd') { pool = LS_DIRS; last = tail.join(' '); }
   else return {};
   const hits = pool.filter((x) => x.startsWith(last.toLowerCase()));

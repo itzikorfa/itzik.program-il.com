@@ -144,3 +144,34 @@ describe('complete', () => {
     expect(complete('zzz', ctx())).toEqual({});
   });
 });
+
+describe('theme', () => {
+  it('lists the themes and marks the current one', () => {
+    const t = text(runCommand('theme', ctx({ theme: 'ocean' })));
+    for (const id of ['night', 'synthwave', 'ocean', 'sunset', 'amber', 'paper']) expect(t).toContain(id);
+    expect(t).toContain('* ocean');
+    expect(t).not.toContain('* night');
+  });
+
+  it('marks night when no theme is known', () => {
+    expect(text(runCommand('theme', ctx()))).toContain('* night');
+  });
+
+  it('changes the theme', () => {
+    expect(runCommand('theme Synthwave', ctx()).action).toEqual({ type: 'theme', id: 'synthwave' });
+  });
+
+  it('rejects an unknown theme without an action', () => {
+    const r = runCommand('theme neon', ctx());
+    expect(r.action).toBeUndefined();
+    expect(r.lines[0].kind).toBe('err');
+    expect(text(r)).toContain('no such theme');
+  });
+
+  it('is in help and completes names', () => {
+    expect(text(runCommand('help', ctx()))).toContain('theme');
+    expect(complete('them', ctx())).toEqual({ draft: 'theme ' });
+    expect(complete('theme oc', ctx())).toEqual({ draft: 'theme ocean' });
+    expect(complete('theme s', ctx()).options).toEqual(['synthwave', 'sunset']);
+  });
+});

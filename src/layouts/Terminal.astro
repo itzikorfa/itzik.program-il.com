@@ -4,6 +4,11 @@ import { SITE_URL, SITE_NAME, SITE_INDEXABLE, CONSOLE_ENABLED } from '../config/
 import CommandBar from '../components/CommandBar.astro';
 import Console from '../components/Console.astro';
 import { jsonLdString } from '../lib/jsonld';
+import { THEMES, THEME_KEY } from '../lib/themes';
+
+// Applies the visitor's saved theme before first paint, so the page never flashes the default colors.
+const themeBg = Object.fromEntries(THEMES.map((t) => [t.id, t.bg]));
+const themeBoot = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)}),b=${JSON.stringify(themeBg)};if(t&&b[t]){document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').setAttribute('content',b[t])}}catch(e){}`;
 
 interface Props {
   title: string;
@@ -28,6 +33,7 @@ const robots = noindex || !SITE_INDEXABLE;
     <link rel="canonical" href={canonical} />
     {robots && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#0d1117" />
+    <script is:inline set:html={themeBoot} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} blog`} href="/rss.xml" />
     <meta property="og:site_name" content={SITE_NAME} />

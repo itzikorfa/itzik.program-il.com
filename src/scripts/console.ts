@@ -1,5 +1,6 @@
 // Browser side of the console. Every piece of text goes in with textContent; links come from runCommand only.
 import { runCommand, complete, type ConsoleContext, type Line } from '../lib/console-commands';
+import { applyTheme, currentTheme } from './theme';
 
 const HISTORY_KEY = 'console-history';
 const OPEN_KEY = 'console-open';
@@ -60,7 +61,7 @@ export function initConsole() {
     out.append(div);
   };
 
-  const ctx = (): ConsoleContext => ({ ...data, path: location.pathname, history });
+  const ctx = (): ConsoleContext => ({ ...data, path: location.pathname, history, theme: currentTheme() });
 
   const exec = (raw: string) => {
     const cmd = raw.trim().slice(0, 500);
@@ -74,6 +75,7 @@ export function initConsole() {
     if (!action) return;
     switch (action.type) {
       case 'clear': out.replaceChildren(); break;
+      case 'theme': applyTheme(action.id); break;
       case 'navigate': location.href = action.href; break;
       case 'open': window.open(action.href, '_blank', 'noopener,noreferrer'); break;
       case 'back': if (history.length > 1 && document.referrer) window.history.back(); else location.href = '/'; break;

@@ -1,4 +1,5 @@
 ---
+import ThemePicker from './ThemePicker.astro';
 interface Props { homeLinks?: boolean }
 const { homeLinks = false } = Astro.props;
 const prefix = homeLinks ? '/' : '';
@@ -8,4 +9,5 @@ const sections = ['projects', 'blog', 'reading', 'favorites', 'contact'];
   <span class="hint">tap a command:</span>
   <a href="/about/">about</a>
   {sections.map((c) => <a href={`${prefix}#${c}`} data-section={c}>{c}</a>)}
+  <ThemePicker />
 </nav>

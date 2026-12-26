@@ -1,0 +1,21 @@
+---
+// Theme picker (progressive enhancement): hidden until src/scripts/theme.ts starts it.
+import { THEMES } from '../lib/themes';
+---
+<div class="theme-picker" data-theme-picker hidden>
+  <button type="button" class="theme-toggle" popovertarget="theme-panel" aria-expanded="false" aria-controls="theme-panel">
+    <span class="theme-dots" aria-hidden="true"><i></i><i></i><i></i></span>theme
+  </button>
+  <div id="theme-panel" class="theme-panel" popover role="group" aria-label="Color theme">
+    {THEMES.map((t) => (
+      <button type="button" data-theme-id={t.id} aria-pressed="false">
+        <span class="theme-swatch" aria-hidden="true" style={`--sw-bg:${t.bg};--sw-a:${t.swatch[0]};--sw-b:${t.swatch[1]}`}></span>
+        {t.label}
+      </button>
+    ))}
+  </div>
+</div>
+<script>
+  import { initThemePicker } from '../scripts/theme';
+  initThemePicker();
+</script>
