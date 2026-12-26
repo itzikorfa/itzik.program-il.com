@@ -53,7 +53,7 @@ The site also rebuilds automatically every day at 03:00 UTC.
 The about page photo (`public/images/portrait.webp`) is cut out of a photo on a Mac (Apple Vision finds the person)
 and turned grayscale: `npm run portrait -- ~/Downloads/photo.jpeg [left top size]`. The photo itself is not in git.
 
-The share card (`public/og.png`) is generated from `assets/portrait-drawing.jpg`: `npm run og`.
+The share card (`public/og.png`) is built from that photo: `npm run og`.
 
 ## AI crawlers
 
